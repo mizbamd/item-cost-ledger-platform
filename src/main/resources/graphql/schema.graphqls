@@ -1,0 +1,22 @@
+type Query {
+    itemCost(clubNbr: Int!, itemNbr: Int!): ItemCost
+    itemCostDashboard(clubNbr: Int!, itemNbr: Int!, retailPrice: Float!): CostDashboard
+}
+
+type ItemCost {
+    clubNbr: Int!
+    itemNbr: Int!
+    unitCost: Float!
+    currency: String!
+    effectiveFrom: String
+    effectiveTo: String
+    source: String
+    lineageRef: String
+    costZone: String
+}
+
+type CostDashboard {
+    cost: ItemCost
+    marginPct: Float
+    projectionLagSeconds: Int!
+}

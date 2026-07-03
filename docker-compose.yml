@@ -1,0 +1,92 @@
+name: item-cost-ledger-platform
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+
+  cassandra:
+    image: cassandra:4.1
+    ports:
+      - "9042:9042"
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: cost_ops
+      MYSQL_USER: cost
+      MYSQL_PASSWORD: cost
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+
+  temporal:
+    image: temporalio/auto-setup:1.25.0
+    environment:
+      DB: mysql8
+      MYSQL_USER: root
+      MYSQL_PWD: root
+      MYSQL_SEEDS: mysql
+      DB_PORT: 3306
+    ports:
+      - "7233:7233"
+    depends_on:
+      - mysql
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  cost-ledger:
+    build: .
+    environment:
+      KAFKA_BOOTSTRAP: redpanda:9092
+      CASSANDRA_HOST: cassandra
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      REDIS_HOST: redis
+      TEMPORAL_HOST: temporal
+      COST_TEMPORAL_ENABLED: "true"
+      COST_KAFKA_LISTENER: "true"
+    ports:
+      - "8090:8090"
+    depends_on:
+      - redpanda
+      - cassandra
+      - mysql
+      - redis
+      - temporal

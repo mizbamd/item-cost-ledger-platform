@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: cost-ledger-service
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: cost-ledger-service
+  template:
+    metadata:
+      labels:
+        app: cost-ledger-service
+    spec:
+      containers:
+        - name: cost-ledger-service
+          image: ghcr.io/mizbamd/item-cost-ledger-platform:latest
+          ports:
+            - containerPort: 8090
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8090
+  strategy:
+    canary:
+      analysis:
+        templates:
+          - templateName: cost-projection-slo
+        startingStep: 1
+      steps:
+        - setWeight: 10
+        - pause: { duration: 2m }
+        - setWeight: 50
+        - pause: { duration: 5m }
+        - setWeight: 100
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: cost-projection-slo
+spec:
+  metrics:
+    - name: projection-lag-p99
+      successCondition: result[0] < 5
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: histogram_quantile(0.99, sum(rate(cost_projection_lag_seconds[2m])))

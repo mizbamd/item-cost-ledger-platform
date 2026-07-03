@@ -1,0 +1,72 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: item-cost-ledger-platform
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/cost_ops?createDatabaseIfNotExist=true
+    username: ${MYSQL_USER:cost}
+    password: ${MYSQL_PASSWORD:cost}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+    cassandra:
+      contact-points: ${CASSANDRA_HOST:localhost}
+      port: ${CASSANDRA_PORT:9042}
+      keyspace-name: cost_ledger
+      local-datacenter: datacenter1
+      schema-action: create_if_not_exists
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+  graphql:
+    graphiql:
+      enabled: true
+
+cost:
+  temporal:
+    enabled: ${COST_TEMPORAL_ENABLED:false}
+    host: ${TEMPORAL_HOST:localhost}
+    port: ${TEMPORAL_PORT:7233}
+  kafka:
+    enabled: ${COST_KAFKA_ENABLED:true}
+    listener: ${COST_KAFKA_LISTENER:false}
+    facts-listener: ${COST_KAFKA_FACTS_LISTENER:false}
+    topic:
+      events: cost.events
+      facts: cost.facts
+    consumer:
+      group: cost-projection
+      facts-group: cost-fact-adapter
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      costRead:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+      costDashboard:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+
+logging:
+  level:
+    io.reference.cost: INFO

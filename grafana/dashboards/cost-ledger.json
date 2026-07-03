@@ -1,0 +1,41 @@
+{
+  "title": "Item Cost Ledger",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Projection lag (seconds)",
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "cost_projection_lag_seconds",
+          "legendFormat": "lag"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Projection events rate",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "rate(cost_projection_events_total[1m])",
+          "legendFormat": "events/s"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "JVM memory used",
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "jvm_memory_used_bytes{area=\"heap\"}",
+          "legendFormat": "heap"
+        }
+      ]
+    }
+  ]
+}
