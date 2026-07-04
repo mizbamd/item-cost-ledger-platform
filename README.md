@@ -16,7 +16,7 @@ Kafka cost.facts / cost.events
   → REST + GraphQL APIs
 MySQL: outbox, checkpoints, poison quarantine
 Prometheus + Grafana: projection lag SLOs
-Dynatrace: OTel traces (prod narrative)
+Jaeger (local): OpenTelemetry traces — see [TRACE-WALKTHROUGH.md](docs/TRACE-WALKTHROUGH.md)
 Argo Rollouts: canary projection workers
 ```
 
@@ -38,4 +38,5 @@ docker compose up --build
 ```
 
 Grafana: http://localhost:3000 (admin/admin)  
+Jaeger: http://localhost:16686  
 GraphiQL: http://localhost:8090/graphiql

@@ -27,6 +27,10 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
     consumer:
       auto-offset-reset: earliest
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
   graphql:
     graphiql:
       enabled: true
@@ -56,6 +60,13 @@ management:
     export:
       prometheus:
         enabled: true
+  tracing:
+    enabled: ${OTEL_TRACING_ENABLED:true}
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: http://${OTEL_EXPORTER_HOST:localhost}:4318/v1/traces
 
 resilience4j:
   circuitbreaker:

@@ -19,3 +19,7 @@ cost:
     enabled: false
   kafka:
     enabled: false
+
+management:
+  tracing:
+    enabled: false

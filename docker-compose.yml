@@ -82,6 +82,8 @@ services:
       TEMPORAL_HOST: temporal
       COST_TEMPORAL_ENABLED: "true"
       COST_KAFKA_LISTENER: "true"
+      OTEL_TRACING_ENABLED: "true"
+      OTEL_EXPORTER_HOST: jaeger
     ports:
       - "8090:8090"
     depends_on:
@@ -90,3 +92,12 @@ services:
       - mysql
       - redis
       - temporal
+      - jaeger
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4318:4318"
